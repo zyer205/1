@@ -1,0 +1,102 @@
+@model ActivityRecord
+@{
+    var students = ViewBag.Students as IEnumerable<Student> ?? new List<Student>();
+    var currentStudent = ViewBag.CurrentStudent as Student;
+    var categories = ViewBag.Categories as IEnumerable<string> ?? ActivityOptions.Categories;
+    var levels = ViewBag.Levels as IEnumerable<string> ?? ActivityOptions.Levels;
+    var canEditCredits = ViewBag.CanEditCredits as bool? ?? false;
+}
+
+<input asp-for="Id" type="hidden" />
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+<div class="form-grid">
+    <div>
+        <label asp-for="StudentId" class="form-label"></label>
+        @if (currentStudent != null)
+        {
+            <input asp-for="StudentId" type="hidden" value="@currentStudent.Id" />
+            <div class="form-control">@currentStudent.StudentNo · @currentStudent.Name · @currentStudent.ClassName</div>
+        }
+        else
+        {
+            <select asp-for="StudentId" class="form-select">
+                <option value="">请选择学生</option>
+                @foreach (var student in students)
+                {
+                    <option value="@student.Id" selected="@(student.Id == Model.StudentId)">@student.StudentNo · @student.Name · @student.ClassName</option>
+                }
+            </select>
+        }
+        <span asp-validation-for="StudentId"></span>
+    </div>
+    <div>
+        <label asp-for="Category" class="form-label"></label>
+        <select asp-for="Category" class="form-select">
+            <option value="">请选择类别</option>
+            @foreach (var category in categories)
+            {
+                <option value="@category" selected="@(category == Model.Category)">@category</option>
+            }
+        </select>
+        <small class="form-text text-muted d-block mt-1">科研与竞赛：互联网+、挑战杯、学术论文等；志愿服务：社区服务、支教等；创新创业：大创项目等</small>
+        <span asp-validation-for="Category"></span>
+    </div>
+    <div class="wide">
+        <label asp-for="ActivityName" class="form-label"></label>
+        <input asp-for="ActivityName" class="form-control" placeholder="如：大学生创新创业训练计划、ACM 程序设计竞赛、社区志愿服务" />
+        <span asp-validation-for="ActivityName"></span>
+    </div>
+    <div>
+        <label asp-for="Level" class="form-label"></label>
+        <select asp-for="Level" class="form-select">
+            <option value="">请选择级别</option>
+            @foreach (var level in levels)
+            {
+                <option value="@level" selected="@(level == Model.Level)">@level</option>
+            }
+        </select>
+        <small class="form-text text-muted d-block mt-1">国际级：国际竞赛/会议；国家级：全国性竞赛/项目；省级：省级竞赛/项目；校级：校内活动；院级：院内活动</small>
+    </div>
+    <div>
+        <label asp-for="Organizer" class="form-label"></label>
+        <input asp-for="Organizer" class="form-control" placeholder="如：教育部、学校团委、XX社区、XX公益组织" />
+    </div>
+    <div>
+        <label asp-for="StartDate" class="form-label"></label>
+        <input asp-for="StartDate" class="form-control" />
+    </div>
+    <div>
+        <label asp-for="EndDate" class="form-label"></label>
+        <input asp-for="EndDate" class="form-control" />
+        <small class="form-text text-muted d-block mt-1">单日活动开始和结束填同一天即可</small>
+        <span asp-validation-for="EndDate"></span>
+    </div>
+    <div>
+        <label asp-for="Hours" class="form-label"></label>
+        <input asp-for="Hours" class="form-control" placeholder="按实际时长填写，如：40" />
+        <span asp-validation-for="Hours"></span>
+    </div>
+    <div>
+        <label asp-for="Credits" class="form-label"></label>
+        @if (canEditCredits)
+        {
+            <input asp-for="Credits" class="form-control" placeholder="依据学分认定标准填写，如：1.0" />
+            <span asp-validation-for="Credits"></span>
+        }
+        else
+        {
+            <input asp-for="Credits" type="hidden" />
+            <div class="form-control readonly-field">@Model.Credits.ToString("0.##") 学分</div>
+            <small>学分只能在学生待审核申请或管理员审核授分时调整。</small>
+        }
+    </div>
+    <div>
+        <label asp-for="Evidence" class="form-label"></label>
+        <input asp-for="Evidence" class="form-control" placeholder="填写证书编号、证明文件名称或相关材料说明" />
+    </div>
+    <div class="wide">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" class="form-control" rows="4" placeholder="请描述活动内容、你在活动中承担的工作以及取得的成果（不少于 10 个字）"></textarea>
+        <span asp-validation-for="Description"></span>
+    </div>
+</div>

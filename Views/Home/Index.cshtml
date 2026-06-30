@@ -1,0 +1,111 @@
+﻿@model DashboardStats
+@{
+    ViewData["Title"] = "系统总览";
+}
+
+<section class="hero-board">
+    <div class="hero-copy">
+        <p class="eyebrow">第二课堂教务管理台</p>
+        <h1>用一张清晰的工作台管理登记、审核、学分和学生成长档案。</h1>
+        <p class="hero-text">从活动提交到审核授分，再到学生达标统计，管理员可以在同一界面快速完成日常处理。</p>
+        <div class="hero-actions">
+            <a class="btn btn-ink" asp-controller="ActivityRecords" asp-action="Index" asp-route-status="待审核">进入审核入口</a>
+            <a class="btn btn-paper" asp-controller="Students" asp-action="Import">导入学生</a>
+        </div>
+    </div>
+    <div class="hero-ledger">
+        <span>本学期累计学分</span>
+        <strong>@Model.TotalCredits.ToString("0.0")</strong>
+        <small>@Model.ApprovedCount 条记录已通过审核</small>
+    </div>
+</section>
+
+<section class="metric-grid">
+    <article class="metric-card"><span>学生档案</span><strong>@Model.StudentCount</strong><small>支持增删改查与批量导入</small></article>
+    <article class="metric-card"><span>登记记录</span><strong>@Model.RecordCount</strong><small>覆盖社会活动、竞赛、证书等类别</small></article>
+    <article class="metric-card urgent"><span>待审核</span><strong>@Model.PendingCount</strong><small>管理员可审核并授予学分</small></article>
+    <article class="metric-card"><span>已通过</span><strong>@Model.ApprovedCount</strong><small>自动汇总到学生第二课堂档案</small></article>
+    <div class="metric-card">
+        <span>Credit Met</span>
+        <strong>@Model.CreditMetCount</strong>
+        <small>学分已达标学生</small>
+    </div>
+    <div class="metric-card">
+        <span>Credit Near</span>
+        <strong>@Model.CreditNearCount</strong>
+        <small>接近达标学生，继续参与即可完成目标</small>
+    </div>
+    <div class="metric-card urgent">
+        <span>Credit Warning</span>
+        <strong>@Model.CreditUnmetCount</strong>
+        <small>未达标学生，需继续参加第二课堂</small>
+    </div>
+</section>
+
+<div class="two-column">
+    <section class="panel-card">
+        <div class="panel-title">
+            <div>
+                <p class="eyebrow">活动分类</p>
+                <h2>类别统计</h2>
+            </div>
+            <a asp-controller="Admin" asp-action="Index">查看学生汇总</a>
+        </div>
+        <div class="category-stack">
+            @foreach (var item in Model.CategoryStats)
+            {
+                <div class="category-row">
+                    <span>@item.Category</span>
+                    <div class="category-bar"><i style="width:@Math.Min(item.Count * 18, 100)%"></i></div>
+                    <strong>@item.Count 条 / @item.Credits.ToString("0.0") 分</strong>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="panel-card">
+        <div class="panel-title">
+            <div>
+                <p class="eyebrow">College Rank</p>
+                <h2>学院累计学分排行</h2>
+            </div>
+            <span class="status-badge">待审核占比 @Model.PendingRatio.ToString("0.#")%</span>
+        </div>
+        <div class="category-stack">
+            @foreach (var item in Model.CollegeCreditRanks)
+            {
+                var width = Model.TotalCredits <= 0 ? 0 : Math.Min(100, item.TotalCredits / Model.TotalCredits * 100);
+                var widthText = width.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+                <div class="category-row">
+                    <span>@item.College</span>
+                    <div class="category-bar"><i style="width:@widthText%"></i></div>
+                    <strong>@item.TotalCredits.ToString("0.##") 分</strong>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="panel-card dark-panel">
+        <div class="panel-title">
+            <div>
+                <p class="eyebrow">审核动态</p>
+                <h2>最近登记</h2>
+            </div>
+            <a asp-controller="ActivityRecords" asp-action="Index">全部记录</a>
+        </div>
+        <div class="timeline-list">
+            @foreach (var item in Model.RecentActivities)
+            {
+                var statusClass = item.Status == ActivityOptions.ApprovedStatus ? "approved" : item.Status == ActivityOptions.RejectedStatus ? "rejected" : "pending";
+                <a class="timeline-item" asp-controller="ActivityRecords" asp-action="Details" asp-route-id="@item.Id">
+                    <span class="status-dot @statusClass"></span>
+                    <div>
+                        <strong>@item.ActivityName</strong>
+                        <small>@item.StudentName · @item.Category · @item.SubmittedAt.ToString("MM-dd HH:mm")</small>
+                    </div>
+                    <em>@item.Status</em>
+                </a>
+            }
+        </div>
+    </section>
+</div>
